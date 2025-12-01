@@ -28,6 +28,10 @@ lifecycleViewmodelCompose = "2.9.4"
 # Networking (KMP Compatible)
 ktor = "3.3.2"
 ktorfit = "2.6.4"  # Latest version with automatic KSP dependency handling
+youtubedlJunkFood = "0.18.1"
+okhttp = "5.3.0"
+jsoup = "1.17.2"
+fetch = "3.4.1" # For the download manager
 
 # Serialization
 kotlinxSerialization = "1.9.0"
@@ -165,6 +169,15 @@ ktor-client-encoding = { group = "io.ktor", name = "ktor-client-encoding", versi
 # Ktorfit (Retrofit-like for KMP)
 ktorfit-lib = { group = "de.jensklingenberg.ktorfit", name = "ktorfit-lib", version.ref = "ktorfit" }
 ktorfit-ksp = { group = "de.jensklingenberg.ktorfit", name = "ktorfit-ksp", version.ref = "ktorfit" }
+# Use the working JunkFood02 dependencies (if you chose this path)
+video-extraction-junkfood-library = { group = "io.github.junkfood02.youtubedl-android", name = "library", version.ref = "youtubedlJunkFood" }
+video-extraction-junkfood-ffmpeg = { group = "io.github.junkfood02.youtubedl-android", name = "ffmpeg", version.ref = "youtubedlJunkFood" }
+
+# Network/Parsing (already corrected based on our last chat)
+network-okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+parsing-jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
+download-manager-fetch2 = { group = "com.github.tonyofrancis.Fetch", name = "fetch2", version.ref = "fetch" }
+download-manager-fetch2okhttp = { group = "com.github.tonyofrancis.Fetch", name = "fetch2okhttp", version.ref = "fetch" }
 
 # Kotlinx Serialization
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }

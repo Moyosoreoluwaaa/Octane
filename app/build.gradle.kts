@@ -142,6 +142,12 @@ dependencies {
     implementation(libs.ktorfit.lib)
     implementation(libs.ktor.client.logging)
     ksp(libs.ktorfit.ksp)
+    implementation(libs.video.extraction.junkfood.library)
+    implementation(libs.video.extraction.junkfood.ffmpeg)
+    implementation(libs.network.okhttp)
+    implementation(libs.download.manager.fetch2)
+    implementation(libs.download.manager.fetch2okhttp)
+    implementation(libs.parsing.jsoup)
 
 // Utilities & Logging
     implementation(libs.napier)

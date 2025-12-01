@@ -1,5 +1,6 @@
 package com.octane.browser
 
+import android.Manifest
 import android.content.ComponentCallbacks2
 import android.os.Build
 import android.os.Bundle
@@ -8,6 +9,7 @@ import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -19,10 +21,25 @@ import com.octane.browser.webview.WebViewDiagnostics
 import timber.log.Timber
 
 class MainActivity : ComponentActivity() {
+    // 1. Declare the launcher here (outside onCreate)
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private val permissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val notificationGranted = permissions[Manifest.permission.POST_NOTIFICATIONS] ?: false
+        if (!notificationGranted && true) {
+            Timber.w("Notification permission denied on Tiramisu+")
+            // TODO: Show rationale or feature degradation message
+        }
+    }
+
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        // 2. Request the permission on startup for Android 13 (TIRAMISU) and above
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissionLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
+        }
         // ✅ Run diagnostics on app startup
         runDiagnostics()
 
@@ -73,10 +90,12 @@ class MainActivity : ComponentActivity() {
                 Timber.w("⚠️ Memory pressure: RUNNING_CRITICAL")
                 performMemoryCleanup(aggressive = true)
             }
+
             TRIM_MEMORY_RUNNING_LOW -> {
                 Timber.w("⚠️ Memory pressure: RUNNING_LOW")
                 performMemoryCleanup(aggressive = false)
             }
+
             TRIM_MEMORY_RUNNING_MODERATE -> {
                 Timber.d("ℹ️ Memory pressure: RUNNING_MODERATE")
                 performMemoryCleanup(aggressive = false)

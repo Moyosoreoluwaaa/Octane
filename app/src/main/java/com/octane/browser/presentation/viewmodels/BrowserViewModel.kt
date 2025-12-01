@@ -55,8 +55,13 @@ class BrowserViewModel(
     private val _barsVisible = MutableStateFlow(true)
     val barsVisible: StateFlow<Boolean> = _barsVisible.asStateFlow()
 
-    private var currentScrollX = 0
-    private var currentScrollY = 0
+    data class ScrollState(
+        val x: Int = 0,
+        val y: Int = 0
+    )
+
+    private val _scrollState = MutableStateFlow(ScrollState())
+    val scrollState: StateFlow<ScrollState> = _scrollState.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -82,8 +87,8 @@ class BrowserViewModel(
                 saveCurrentTabState()
                 val newTab = createNewTabUseCase(url = "", makeActive = true)
                 _webViewState.value = WebViewState()
-                currentScrollX = 0
-                currentScrollY = 0
+                // ✅ Updated to use the new sealed state pattern
+                _scrollState.value = ScrollState(x = 0, y = 0)
 
                 val result = navigateToUrlUseCase(newTab.id, url, "")
                 if (result is NavigateToUrlUseCase.NavigationResult.Success) {
@@ -125,8 +130,8 @@ class BrowserViewModel(
             createNewTabUseCase(url = "", makeActive = true)
 
             _webViewState.value = WebViewState()
-            currentScrollX = 0
-            currentScrollY = 0
+          // ✅ Updated to use the new sealed state pattern
+        _scrollState.value = ScrollState(x = 0, y = 0)
 
             Timber.d("➕ Created new empty tab")
         }
@@ -177,11 +182,15 @@ class BrowserViewModel(
     private suspend fun saveCurrentTabState() {
         val currentTab = tabs.value.find { it.isActive } ?: return
 
+        // Get the current scroll state value from the StateFlow
+        val currentScrollState = scrollState.value
+
         val updatedTab = currentTab.copy(
             url = _webViewState.value.url,
             title = _webViewState.value.title,
-            scrollX = currentScrollX,
-            scrollY = currentScrollY,
+            // ✅ Read from the new StateFlow/ScrollState object
+            scrollX = currentScrollState.x,
+            scrollY = currentScrollState.y,
             canGoBack = _webViewState.value.canGoBack,
             canGoForward = _webViewState.value.canGoForward,
             progress = _webViewState.value.progress,
@@ -191,7 +200,7 @@ class BrowserViewModel(
         )
 
         tabRepository.updateTab(updatedTab)
-        Timber.d("💾 Saved tab state: ${updatedTab.title} (scroll: $currentScrollY)")
+        Timber.d("💾 Saved tab state: ${updatedTab.title} (scroll: ${updatedTab.scrollY})")
     }
 
     private fun loadTabState(tab: BrowserTab) {
@@ -205,11 +214,17 @@ class BrowserViewModel(
             isSecure = tab.isSecure
         )
 
-        currentScrollX = tab.scrollX
-        currentScrollY = tab.scrollY
+        // ✅ Set the new sealed state value
+        _scrollState.value = ScrollState(x = tab.scrollX, y = tab.scrollY)
+
+        // ❌ The old assignments are no longer needed
+        // currentScrollX = tab.scrollX
+        // currentScrollY = tab.scrollY
 
         if (tab.url.isNotBlank() && tab.url != "about:blank") {
             _navigationEvent.tryEmit(NavigationEvent.LoadUrl(tab.url))
+
+            // This remains the same as it uses the loaded tab's data
             _navigationEvent.tryEmit(NavigationEvent.RestoreScroll(tab.scrollX, tab.scrollY))
         }
 
@@ -282,8 +297,7 @@ class BrowserViewModel(
     }
 
     fun onScrollChanged(scrollX: Int, scrollY: Int) {
-        currentScrollX = scrollX
-        currentScrollY = scrollY
+        _scrollState.value = ScrollState(x = 0, y = 0)
     }
 
     fun captureCurrentTabScreenshot(screenshot: Bitmap) {
