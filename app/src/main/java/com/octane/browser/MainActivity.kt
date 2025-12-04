@@ -42,17 +42,14 @@ class MainActivity : ComponentActivity() {
     @RequiresApi(Build.VERSION_CODES.O)
     private fun runDiagnostics() {
         try {
-            Timber.d("═══════════════════════════════════════")
             Timber.d("    OCTANE BROWSER STARTUP")
-            Timber.d("═══════════════════════════════════════")
 
             WebViewDiagnostics.runStartupDiagnostics(this)
             WebViewDiagnostics.logGpuStatus()
             WebViewDiagnostics.detectCommonIssues(this)
 
-            Timber.d("═══════════════════════════════════════")
             Timber.d("    STARTUP DIAGNOSTICS COMPLETE")
-            Timber.d("═══════════════════════════════════════")
+            
         } catch (e: Exception) {
             Timber.e(e, "Error running diagnostics")
         }
